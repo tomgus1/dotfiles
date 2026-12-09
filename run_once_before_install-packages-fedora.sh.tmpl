@@ -1,14 +1,19 @@
 {{ if eq .chezmoi.os "linux" -}}
 #!/bin/bash
+set -e
 
-# Update and install core binaries for Zsh and Neovim
+# ---------------------------------------------------------------------------
+# Core: shell + editor
+# ---------------------------------------------------------------------------
 echo "⚡ Installing system dependencies..."
 
 sudo dnf install -y \
     zsh \
     neovim \
     git \
+    gnupg2 \
     curl \
+    unzip \
     ripgrep \
     fd-find \
     util-linux-user # Required for 'chsh'
@@ -17,6 +22,45 @@ sudo dnf install -y \
 if [ "$SHELL" != "$(which zsh)" ]; then
     echo "🐚 Changing default shell to zsh..."
     chsh -s $(which zsh)
+fi
+
+# ---------------------------------------------------------------------------
+# Desktop (KDE Plasma): app style, GTK sync, icons, font, terminals
+# ---------------------------------------------------------------------------
+echo "🖥️  Installing desktop packages..."
+
+sudo dnf install -y \
+    kvantum \
+    kde-gtk-config \
+    papirus-icon-theme \
+    rsms-inter-vf-fonts \
+    sassc \
+    foot
+
+# Alacritty: use Fedora's package only if there isn't one already (e.g. a local build)
+if ! command -v alacritty >/dev/null 2>&1; then
+    sudo dnf install -y alacritty
+fi
+
+# Touchpad gestures: InputActions KWin plugin. This Copr builds it for each
+# exact KWin version (Terra's build lags behind Plasma updates).
+if ! rpm -q inputactions-kwin >/dev/null 2>&1; then
+    echo "👆 Installing InputActions (touchpad gestures)..."
+    sudo dnf remove -y inputactions >/dev/null 2>&1 || true   # conflicts with the Copr package
+    sudo dnf copr enable -y pseudopsyche/inputactions-kwin
+    sudo dnf install -y inputactions-kwin
+fi
+
+# Terminal font: BlexMono Nerd Font (IBM Plex Mono + Nerd Font icons)
+if ! fc-list | grep -q "BlexMono Nerd Font"; then
+    echo "🔤 Installing BlexMono Nerd Font..."
+    tmp=$(mktemp -d)
+    curl -fsSL -o "$tmp/IBMPlexMono.zip" \
+        https://github.com/ryanoasis/nerd-fonts/releases/latest/download/IBMPlexMono.zip
+    mkdir -p "$HOME/.local/share/fonts"
+    unzip -oq "$tmp/IBMPlexMono.zip" '*.ttf' -d "$HOME/.local/share/fonts"
+    rm -rf "$tmp"
+    fc-cache -f >/dev/null
 fi
 
 echo "✅ Dependencies installed!"

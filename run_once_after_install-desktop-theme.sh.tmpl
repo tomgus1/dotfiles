@@ -1,0 +1,60 @@
+{{ if eq .chezmoi.os "linux" -}}
+#!/bin/bash
+# Installs the macOS-style KDE pieces that aren't Fedora packages:
+# MacTahoe KDE + GTK themes and two Plasma widgets. Each step skips itself
+# if already installed. Runs after chezmoi has written the config files
+# (kdeglobals, kwinrc, Kvantum, GTK settings, sensor face, gestures...).
+set -e
+
+SRC="$HOME/workspace/sandbox/macos-theme"
+mkdir -p "$SRC"
+
+clone() {  # clone <repo-url> <dir>  (or update if present)
+    if [ -d "$SRC/$2/.git" ]; then
+        git -C "$SRC/$2" pull -q --ff-only || true
+    else
+        git clone -q --depth 1 "$1" "$SRC/$2"
+    fi
+}
+
+# MacTahoe KDE: Plasma style, colour scheme, window decoration, Kvantum source
+if [ ! -d "$HOME/.local/share/plasma/desktoptheme/MacTahoe-Dark" ]; then
+    echo "🍎 Installing MacTahoe KDE theme..."
+    clone https://github.com/vinceliuice/MacTahoe-kde.git MacTahoe-kde
+    bash "$SRC/MacTahoe-kde/install.sh"
+fi
+
+# MacTahoe GTK: dark, solid (no transparency) — GTK apps, Firefox and
+# Thunderbird take their title-bar buttons from this
+if [ ! -d "$HOME/.themes/MacTahoe-Dark-solid" ]; then
+    echo "🍎 Installing MacTahoe GTK theme (dark, solid)..."
+    clone https://github.com/vinceliuice/MacTahoe-gtk-theme.git MacTahoe-gtk-theme
+    bash "$SRC/MacTahoe-gtk-theme/install.sh" -c dark -o solid
+fi
+
+# Plasma widgets for the top bar
+installed_widgets=$(kpackagetool6 -t Plasma/Applet -l 2>/dev/null || true)
+
+# Kpple Menu (Apple-style system menu; Fedora logo set in the panel config)
+if ! grep -q "com.github.chrtall.kppleMenu" <<<"$installed_widgets"; then
+    echo "🧩 Installing Kpple Menu widget..."
+    clone https://github.com/ChrTall/kppleMenu.git kppleMenu
+    kpackagetool6 -t Plasma/Applet -i "$SRC/kppleMenu/package"
+fi
+
+# Application Title Bar (bold app name next to the global menu)
+if ! grep -q "com.github.antroids.application-title-bar" <<<"$installed_widgets"; then
+    echo "🧩 Installing Application Title Bar widget..."
+    clone https://github.com/antroids/application-title-bar.git application-title-bar
+    kpackagetool6 -t Plasma/Applet -i "$SRC/application-title-bar/package"
+fi
+
+cat <<'MSG'
+✅ Desktop theme installed.
+   Not restored automatically: the panel layout (top bar + dock) — rebuild it
+   or copy plasma-org.kde.plasma.desktop-appletsrc from a backup.
+   Kpple's power/lock entries call qdbus-qt6 (Fedora's name); set them in the
+   widget's settings if they don't work.
+   Log out and back in to pick everything up.
+MSG
+{{ end -}}
