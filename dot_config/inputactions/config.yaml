@@ -1,0 +1,57 @@
+# InputActions — macOS-style touchpad gestures
+# Docs: https://wiki.inputactions.org  (local copy: ~/workspace/sandbox/macos-theme/inputactions-wiki)
+# Plasma's built-in 4-finger swipes (Overview / desktops) are left alone.
+
+touchpad:
+  gestures:
+    # 3 fingers left/right — app switcher (like Cmd+Tab).
+    # Keep sliding to step through windows; lift fingers to pick.
+    - type: swipe
+      fingers: 3
+      direction: left_right
+
+      actions:
+        - on: begin
+          input:
+            - keyboard: [ +leftalt, tab ]
+
+        - on: update
+          interval: -65
+          input:
+            - keyboard: [ leftshift+tab ]
+
+        - on: update
+          interval: 65
+          input:
+            - keyboard: [ tab ]
+
+        - on: end_cancel
+          input:
+            - keyboard: [ -leftalt ]
+
+    # 3 fingers up — Overview (Mission Control)
+    - type: swipe
+      fingers: 3
+      direction: up
+
+      actions:
+        - on: begin
+          plasma_shortcut: kwin,Overview
+
+    # 3 fingers down — all windows of the current app (App Exposé)
+    - type: swipe
+      fingers: 3
+      direction: down
+
+      actions:
+        - on: begin
+          plasma_shortcut: kwin,ExposeClass
+
+    # 4-finger pinch out (spread) — show desktop
+    - type: pinch
+      fingers: 4
+      direction: out
+
+      actions:
+        - on: begin
+          plasma_shortcut: kwin,Show Desktop

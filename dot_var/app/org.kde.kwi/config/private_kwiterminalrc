@@ -1,0 +1,7 @@
+[Appearance]
+BackgroundBlur=true
+BackgroundOpacity=0.9
+ColorScheme=user:mactahoe-dark.colorscheme
+FontFamily=BlexMono Nerd Font Mono
+FontPointSize=10
+UseSystemFont=false

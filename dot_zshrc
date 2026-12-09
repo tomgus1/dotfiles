@@ -3,8 +3,16 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
+# SSH agent: use the systemd-managed OpenSSH ssh-agent instead of the gnome-keyring ssh component
+export SSH_AUTH_SOCK=/run/user/1000/ssh-agent.socket
+
 # 2. PATHS
 export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
+export PATH="$HOME/development/flutter/bin:$PATH"
+export ANDROID_HOME=$HOME/development/android
+export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
+export PATH=$PATH:$ANDROID_HOME/platform-tools
+export JAVA_HOME=/usr/lib/jvm/java-25-openjdk
 
 # 3. ZIM INITIALIZATION
 export ZIM_HOME=~/.zim
@@ -43,3 +51,14 @@ alias update-shell='zimfw upgrade && zimfw update && zimfw compile && exec zsh'
 
 # Cleanup
 zcompile ~/.zshrc
+export PATH="$HOME/development/flutter/bin:$PATH"
+export SSH_ASKPASS=/usr/bin/ksshaskpass
+export SSH_ASKPASS_REQUIRE=prefer
+
+# pnpm
+export PNPM_HOME='/home/tomgus1/.local/share/pnpm'
+case ":$PATH:" in
+  *":$PNPM_HOME/bin:"*) ;;
+  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
+esac
+# pnpm end

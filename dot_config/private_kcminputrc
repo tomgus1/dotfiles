@@ -1,0 +1,10 @@
+[Libinput][12972][6][FRMW0004:00 32AC:0006 Consumer Control]
+NaturalScroll=true
+
+[Libinput][2362][628][PIXA3854:00 093A:0274 Touchpad]
+DisableWhileTyping=false
+NaturalScroll=true
+PointerAcceleration=0.200
+
+[Mouse]
+cursorTheme=breeze_cursors

@@ -11,9 +11,10 @@ COLORTERM = "truecolor"
 EDITOR = "nvim"
 
 [window]
-padding = { x = 10, y = 10 }
+padding = { x = 14, y = 14 }
 dynamic_padding = true
-opacity = 1.0              # was 0.94 – full opacity = less “foggy”
+opacity = 0.9         # frosted: blur below
+blur = true
 decorations = "Full"
 startup_mode = "Windowed"
 title = "Alacritty"
@@ -34,36 +35,37 @@ offset       = { x = 0, y = 0 }
 glyph_offset = { x = 0, y = 0 }
 builtin_box_drawing = true
 
+# MacTahoe Dark (terminal-theme.py)
 [colors.primary]
-background = "#11111b"
+background = "#242424"
 foreground = "#cdd6f4"
 
 [colors.cursor]
-text   = "#11111b"
+text   = "#242424"
 cursor = "#f5e0dc"
 
 [colors.vi_mode_cursor]
-text   = "#11111b"
-cursor = "#b4befe"
+text   = "#242424"
+cursor = "#89b4fa"
 
 [colors.selection]
 text       = "#cdd6f4"
-background = "#313244"
+background = "#45475a"
 
 [colors.search.matches]
-foreground = "#11111b"
+foreground = "#242424"
 background = "#f9e2af"
 
 [colors.search.focused_match]
-foreground = "#11111b"
-background = "#f38ba8"
+foreground = "#242424"
+background = "#a6e3a1"
 
 [colors.footer_bar]
-foreground = "#11111b"
-background = "#cdd6f4"
+foreground = "#cdd6f4"
+background = "#3a3a3c"
 
 [colors.normal]
-black   = "#181825"
+black   = "#45475a"
 red     = "#f38ba8"
 green   = "#a6e3a1"
 yellow  = "#f9e2af"
@@ -73,14 +75,14 @@ cyan    = "#94e2d5"
 white   = "#bac2de"
 
 [colors.bright]
-black   = "#313244"
+black   = "#585b70"
 red     = "#f38ba8"
 green   = "#a6e3a1"
 yellow  = "#f9e2af"
 blue    = "#89b4fa"
 magenta = "#f5c2e7"
 cyan    = "#94e2d5"
-white   = "#cdd6f4"
+white   = "#a6adc8"
 
 [colors]
 transparent_background_colors = false

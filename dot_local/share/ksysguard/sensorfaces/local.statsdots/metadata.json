@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KSysguard/SensorFace",
+    "KPlugin": {
+        "Description": "Compact Stats-style text: coloured dots, stacked values (based on KDE's Text Only face)",
+        "Icon": "view-list-text",
+        "Id": "local.statsdots",
+        "License": "LGPLv2+",
+        "Name": "Stats Dots",
+        "Version": "1.0"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}
