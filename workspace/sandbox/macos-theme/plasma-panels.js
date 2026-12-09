@@ -103,9 +103,11 @@ dock.lengthMode = "fit";
 dock.hiding = "dodgewindows";
 dock.opacity = "translucent";
 
+// Layout, macOS-style: launchers | apps | Trash, with thin divider lines.
+// local.dockdivider is a small custom widget in ~/.local/share/plasma/plasmoids.
 dock.addWidget("org.kde.milou");                     // search
 dock.addWidget("org.kde.plasma.kicker");             // application menu
-dock.addWidget("org.kde.plasma.marginsseparator");
+dock.addWidget("local.dockdivider");
 cfg(dock.addWidget("org.kde.plasma.icontasks"), "General", {
     launchers: ["preferred://filemanager", "preferred://browser",
                 "applications:net.thunderbird.Thunderbird.desktop",
@@ -115,8 +117,9 @@ cfg(dock.addWidget("org.kde.plasma.icontasks"), "General", {
     showOnlyCurrentDesktop: false,
     indicateAudioStreams: true,
     maxStripes: 1,
-    iconSpacing: 1
+    iconSpacing: 2
 });
-dock.addWidget("org.kde.plasma.marginsseparator");
+dock.addWidget("local.dockdivider");
+dock.addWidget("org.kde.plasma.trash");
 
 print("TRAY_ID=" + tray.id + "\n");

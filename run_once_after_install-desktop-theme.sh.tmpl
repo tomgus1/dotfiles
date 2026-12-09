@@ -24,6 +24,10 @@ if [ ! -d "$HOME/.local/share/plasma/desktoptheme/MacTahoe-Dark" ]; then
     bash "$SRC/MacTahoe-kde/install.sh"
 fi
 
+# Dock running-app dots on the left of the icons (dock is on the right edge).
+# Safe to re-run: skips if already added.
+python3 -I "$SRC/dock-dots-left.py" || true
+
 # MacTahoe GTK: dark, solid (no transparency) — GTK apps, Firefox and
 # Thunderbird take their title-bar buttons from this
 if [ ! -d "$HOME/.themes/MacTahoe-Dark-solid" ]; then
