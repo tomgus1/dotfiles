@@ -31,7 +31,7 @@ return {
 				},
 			}
 
-			for server, config in ipairs(servers) do
+			for server, config in pairs(servers) do
 				vim.lsp.config(
 					server,
 					vim.tbl_deep_extend("force", {
