@@ -1,0 +1,62 @@
+/* Mac-style login: big clock at the top, blurred wallpaper, centred frosted box.
+   Colours match the desktop and terminals: MacTahoe grey surfaces with
+   Catppuccin Mocha text and blue accent.
+   Sizes are logical px at cage scale 1.5 (screen is 1504 x 1003). */
+window { background-color: #181818; }
+
+frame.background {
+  background-color: rgba(36, 36, 36, 0.72);
+  color: #cdd6f4;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 18px;
+}
+
+/* Clock: no panel, just large text over the wallpaper, like macOS */
+frame.widget-clock {
+  background: none;
+  border: none;
+  box-shadow: none;
+  margin-top: 56px;
+  font-size: 2.6em;
+  font-weight: 600;
+}
+frame.widget-clock label { color: rgba(255, 255, 255, 0.92); }
+
+/* Centred login box */
+box.login-column { margin-bottom: 0; }
+frame.login-bar { min-width: 340px; }
+label.greeting { font-size: 1.3em; font-weight: 600; color: #ffffff; }
+
+label { color: #cdd6f4; }
+label.dim-label { color: #a6adc8; }
+
+entry, combobox button, passwordentry {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #cdd6f4;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;          /* pill-shaped like the macOS password field */
+  min-height: 38px;
+  padding: 0 14px;
+}
+entry:focus-within, passwordentry:focus-within { border-color: #89b4fa; outline: none; }
+
+button { border-radius: 999px; min-height: 36px; }
+button.suggested-action { background: #89b4fa; color: #181818; font-weight: 600; }
+button.suggested-action:hover { background: #a6c4fb; }
+button.switch {
+  background: none;
+  border: none;
+  color: #a6adc8;
+}
+button.switch:hover { color: #cdd6f4; }
+
+/* Restart / Shut Down along the bottom centre */
+box.power button, button.destructive-action {
+  background: rgba(36, 36, 36, 0.55);
+  color: #cdd6f4;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  min-height: 34px;
+  padding: 0 18px;
+  font-size: 0.9em;
+}
+box.power button:hover, button.destructive-action:hover { background: rgba(36, 36, 36, 0.8); color: #f38ba8; }

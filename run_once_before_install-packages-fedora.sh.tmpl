@@ -42,14 +42,16 @@ if ! command -v alacritty >/dev/null 2>&1; then
     sudo dnf install -y alacritty
 fi
 
-# Touchpad gestures: InputActions KWin plugin. This Copr builds it for each
-# exact KWin version (Terra's build lags behind Plasma updates).
+{{ if eq .machine "laptop" -}}
+# Touchpad gestures (laptop only): InputActions KWin plugin. This Copr builds it
+# for each exact KWin version (Terra's build lags behind Plasma updates).
 if ! rpm -q inputactions-kwin >/dev/null 2>&1; then
     echo "👆 Installing InputActions (touchpad gestures)..."
     sudo dnf remove -y inputactions >/dev/null 2>&1 || true   # conflicts with the Copr package
     sudo dnf copr enable -y pseudopsyche/inputactions-kwin
     sudo dnf install -y inputactions-kwin
 fi
+{{ end -}}
 
 # Terminal font: BlexMono Nerd Font (IBM Plex Mono + Nerd Font icons)
 if ! fc-list | grep -q "BlexMono Nerd Font"; then

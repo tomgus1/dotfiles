@@ -1,0 +1,5 @@
+{{- /* Asked once per machine by `chezmoi init`; answer is stored in ~/.config/chezmoi/chezmoi.toml */ -}}
+{{- $machine := promptChoiceOnce . "machine" "Which machine is this" (list "laptop" "desktop") -}}
+
+[data]
+    machine = {{ $machine | quote }}

@@ -17,8 +17,8 @@ import org.kde.quickcharts as Charts
 Faces.SensorFace {
     id: root
 
-    // Fedora btrfs volume on the internal SSD
-    readonly property string diskPrefix: "disk/ad19c283-e19a-4446-a1d5-96f41bb92dc6/"
+    // All local disks combined, so this works on any machine
+    readonly property string diskPrefix: "disk/all/"
     readonly property int rate: 2000          // popup refresh (ms)
     readonly property int historyPoints: 60   // ~2 minutes of graph
     readonly property color upColor: "#ed4f4f"

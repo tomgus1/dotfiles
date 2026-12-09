@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs inside cage. cage has no scale or pointer-acceleration options; under wlroots the
+# pointer moves in logical pixels, so 1.5x scale fixes both the tiny UI and the slow mouse.
+wlr-randr --output eDP-1 --scale 1.5 || true
+exec /usr/local/bin/regreet --logs /var/lib/regreet/log

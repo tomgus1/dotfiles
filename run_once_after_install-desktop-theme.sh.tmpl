@@ -51,10 +51,9 @@ fi
 
 cat <<'MSG'
 ✅ Desktop theme installed.
-   Not restored automatically: the panel layout (top bar + dock) — rebuild it
-   or copy plasma-org.kde.plasma.desktop-appletsrc from a backup.
-   Kpple's power/lock entries call qdbus-qt6 (Fedora's name); set them in the
-   widget's settings if they don't work.
+   Top bar + dock are not applied automatically (it replaces all panels).
+   To build them, run:  ~/workspace/sandbox/macos-theme/apply-panels.sh [clock-font-size]
+   (6 suits the laptop's 1.5x screen; try 8-9 on a 1x desktop screen.)
    Log out and back in to pick everything up.
 MSG
 {{ end -}}

@@ -1,0 +1,30 @@
+# Open straight on the password for the last user and session; "Switch" goes back to the picker.
+skip_selection = true
+
+[background]
+path = "/usr/share/backgrounds/greetd/fw13-wallpaper-7-blur.jpg"   # blurred copy, macOS-style
+fit = "Cover"
+
+[GTK]
+application_prefer_dark_theme = true
+cursor_theme_name = "breeze_cursors"
+cursor_blink = true
+font_name = "Inter Variable 12"   # cage now runs at 1.5x scale
+icon_theme_name = "Papirus-Dark"
+theme_name = "Adwaita"
+
+[commands]
+reboot = ["systemctl", "reboot"]
+poweroff = ["systemctl", "poweroff"]
+
+[appearance]
+greeting_msg = "Welcome back"
+
+[widget.clock]
+format = "%A %-d %B\n%H:%M"
+resolution = "500ms"
+locale = "en_GB"
+label_width = 420
+justification = "center"
+valign = "top"
+halign = "center"
