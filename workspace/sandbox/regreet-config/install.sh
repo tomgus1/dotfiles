@@ -5,6 +5,7 @@ cd "$(dirname "$0")"
 for f in fw13-wallpaper-7.jpg fw13-wallpaper-7-blur.jpg; do
   [ -f "$f" ] || { echo "Missing $f - run ./make-wallpapers.sh as your user first."; exit 1; }
 done
+[ -x ../ReGreet/target/release/regreet ] || { echo "ReGreet not built - run ./build-regreet.sh as your user first."; exit 1; }
 dnf install -y cage wlr-randr rsms-inter-vf-fonts
 install -m755 ../ReGreet/target/release/regreet /usr/local/bin/regreet
 install -m755 regreet-session /usr/local/bin/regreet-session

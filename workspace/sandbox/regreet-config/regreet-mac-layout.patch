@@ -1,0 +1,370 @@
+diff --git a/src/gui/component.rs b/src/gui/component.rs
+index 99c38d3..27f7f21 100644
+--- a/src/gui/component.rs
++++ b/src/gui/component.rs
+@@ -192,8 +192,8 @@ impl AsyncComponent for Greeter {
+                 },
+                 #[template_child]
+                 session_label {
+-                    #[track(model.updates.changed(Updates::input_mode()))]
+-                    set_visible: !model.updates.is_input(),
++                    // The low bar has no field labels.
++                    set_visible: false,
+                 },
+                 #[template_child]
+                 usernames_box {
+@@ -202,8 +202,11 @@ impl AsyncComponent for Greeter {
+                         || model.updates.changed(Updates::input_mode())
+                     )]
+                     set_sensitive: !model.updates.manual_user_mode && !model.updates.is_input(),
+-                    #[track(model.updates.changed(Updates::manual_user_mode()))]
+-                    set_visible: !model.updates.manual_user_mode,
++                    #[track(
++                        model.updates.changed(Updates::manual_user_mode())
++                        || model.updates.changed(Updates::input_mode())
++                    )]
++                    set_visible: !model.updates.manual_user_mode && !model.updates.is_input(),
+                     connect_changed[
+                         sender,
+                         username_entry = ui.username_entry.clone(),
+@@ -222,8 +225,11 @@ impl AsyncComponent for Greeter {
+                         || model.updates.changed(Updates::input_mode())
+                     )]
+                     set_sensitive: model.updates.manual_user_mode && !model.updates.is_input(),
+-                    #[track(model.updates.changed(Updates::manual_user_mode()))]
+-                    set_visible: model.updates.manual_user_mode,
++                    #[track(
++                        model.updates.changed(Updates::manual_user_mode())
++                        || model.updates.changed(Updates::input_mode())
++                    )]
++                    set_visible: model.updates.manual_user_mode && !model.updates.is_input(),
+                 },
+                 #[template_child]
+                 sessions_box {
+@@ -305,7 +311,7 @@ impl AsyncComponent for Greeter {
+                 #[template_child]
+                 user_toggle {
+                     #[track(model.updates.changed(Updates::input_mode()))]
+-                    set_sensitive: !model.updates.is_input(),
++                    set_visible: !model.updates.is_input(),
+                     connect_clicked => Self::Input::ToggleManualUser,
+                 },
+                 #[template_child]
+diff --git a/src/gui/model.rs b/src/gui/model.rs
+index 1a3179c..b5a1e69 100644
+--- a/src/gui/model.rs
++++ b/src/gui/model.rs
+@@ -323,7 +323,8 @@ impl Greeter {
+                 auth_message,
+                 auth_message_type,
+             } => {
+-                let auto_select_msg = if self.config.skip_selection() && !self.first_login_handled {
++                // The low bar skips selection on every boot; don't announce it each time.
++                let auto_select_msg: Option<String> = if false {
+                     self.sess_info
+                         .as_ref()
+                         .and_then(|s| s.sess_id.as_ref())
+diff --git a/src/gui/templates.rs b/src/gui/templates.rs
+index b3044ee..4b12ce2 100644
+--- a/src/gui/templates.rs
++++ b/src/gui/templates.rs
+@@ -40,109 +40,126 @@ impl WidgetTemplate for Ui {
+             #[name = "background"]
+             gtk::Picture,
+ 
+-            /// Main login box
+-            add_overlay = &gtk::Frame {
++            /// Centre column: notifications above the Mac-style login box
++            add_overlay = &gtk::Box {
++                set_orientation: gtk::Orientation::Vertical,
+                 set_halign: gtk::Align::Center,
+                 set_valign: gtk::Align::Center,
+-                add_css_class: "background",
+-
+-                gtk::Grid {
+-                    set_column_spacing: 15,
+-                    set_margin_bottom: 15,
+-                    set_margin_end: 15,
+-                    set_margin_start: 15,
+-                    set_margin_top: 15,
+-                    set_row_spacing: 15,
+-                    set_width_request: 500,
+-
+-                    /// Widget to display messages to the user
+-                    #[name = "message_label"]
+-                    attach[0, 0, 3, 1] = &gtk::Label {
+-                        set_margin_bottom: 15,
+-
+-                        // Format all messages in boldface.
+-                        #[wrap(Some)]
+-                        set_attributes = &gtk::pango::AttrList {
+-                            insert: {
+-                                let mut font_desc = gtk::pango::FontDescription::new();
+-                                font_desc.set_weight(gtk::pango::Weight::Bold);
+-                                gtk::pango::AttrFontDesc::new(&font_desc)
+-                            },
+-                        },
+-                    },
++                set_spacing: 15,
++                add_css_class: "login-column",
+ 
+-                    #[template]
+-                    attach[0, 1, 1, 1] = &EntryLabel {
+-                        set_label: &gettext("User:"),
+-                        set_height_request: 45,
+-                    },
++                gtk::Frame {
++                    inline_css: "
++                        border: none;
++                    ",
+ 
+-                    /// Label for the sessions widget
+-                    #[name = "session_label"]
+-                    #[template]
+-                    attach[0, 2, 1, 1] = &EntryLabel {
+-                        set_label: &gettext("Session:"),
+-                        set_height_request: 45,
+-                    },
++                    /// Notification bar for messages
++                    #[name = "notif_info"]
++                    gtk::InfoBar {
++                        // During init, the info bar closing animation is shown. To hide that, make
++                        // it invisible. Later, the code will permanently make it visible, so that
++                        // `InfoBar::set_revealed` will work properly with animations.
++                        set_visible: false,
++                        set_message_type: gtk::MessageType::Info,
+ 
+-                    /// Widget containing the usernames
+-                    #[name = "usernames_box"]
+-                    attach[1, 1, 1, 1] = &gtk::ComboBoxText { set_hexpand: true },
++                        /// The actual notification message
++                        #[name = "notif_label"]
++                        gtk::Label {
++                            set_halign: gtk::Align::Center,
++                            set_margin_top: 10,
++                            set_margin_bottom: 10,
++                            set_margin_start: 10,
++                            set_margin_end: 10,
++                        },
++                    }
++                },
+ 
+-                    /// Widget where the user enters the username
+-                    #[name = "username_entry"]
+-                    attach[1, 1, 1, 1] = &gtk::Entry { set_hexpand: true },
++                /// Main login box: Mac-style vertical stack (greeting, password, buttons)
++                gtk::Frame {
++                    set_halign: gtk::Align::Center,
++                    add_css_class: "background",
++                    add_css_class: "login-bar",
++
++                    gtk::Box {
++                        set_orientation: gtk::Orientation::Vertical,
++                        set_spacing: 10,
++                        set_margin_top: 22,
++                        set_margin_bottom: 22,
++                        set_margin_start: 24,
++                        set_margin_end: 24,
++
++                        /// Greeting
++                        #[name = "message_label"]
++                        gtk::Label {
++                            set_halign: gtk::Align::Center,
++                            set_margin_bottom: 4,
++                            add_css_class: "greeting",
++                        },
+ 
+-                    /// Widget containing the sessions
+-                    #[name = "sessions_box"]
+-                    attach[1, 2, 1, 1] = &gtk::ComboBoxText,
++                        /// Kept for the component; the bar uses no field labels
++                        #[name = "session_label"]
++                        gtk::Label {},
+ 
+-                    /// Widget where the user enters the session
+-                    #[name = "session_entry"]
+-                    attach[1, 2, 1, 1] = &gtk::Entry,
++                        /// Widget containing the usernames
++                        #[name = "usernames_box"]
++                        gtk::ComboBoxText {
++                            set_width_request: 220,
++                            set_tooltip_text: Some(&gettext("User")),
++                        },
+ 
+-                    /// Label for the password widget
+-                    #[name = "input_label"]
+-                    #[template]
+-                    attach[0, 2, 1, 1] = &EntryLabel {
+-                        set_height_request: 45,
+-                    },
++                        /// Widget where the user enters the username
++                        #[name = "username_entry"]
++                        gtk::Entry {
++                            set_width_request: 220,
++                            set_placeholder_text: Some(&gettext("Username")),
++                        },
+ 
+-                    /// Widget where the user enters a secret
+-                    #[name = "secret_entry"]
+-                    attach[1, 2, 1, 1] = &gtk::PasswordEntry { set_show_peek_icon: true },
++                        /// Button to toggle manual user entry
++                        #[name = "user_toggle"]
++                        gtk::ToggleButton {
++                            set_icon_name: "document-edit-symbolic",
++                            set_tooltip_text: Some(&gettext("Manually enter username")),
++                        },
+ 
+-                    /// Widget where the user enters something visible
+-                    #[name = "visible_entry"]
+-                    attach[1, 2, 1, 1] = &gtk::Entry,
++                        /// Widget containing the sessions
++                        #[name = "sessions_box"]
++                        gtk::ComboBoxText {
++                            set_width_request: 240,
++                            set_tooltip_text: Some(&gettext("Session")),
++                        },
+ 
+-                    /// Button to toggle manual user entry
+-                    #[name = "user_toggle"]
+-                    attach[2, 1, 1, 1] = &gtk::ToggleButton {
+-                        set_icon_name: "document-edit-symbolic",
+-                        set_tooltip_text: Some(&gettext("Manually enter username")),
+-                    },
++                        /// Widget where the user enters the session
++                        #[name = "session_entry"]
++                        gtk::Entry {
++                            set_width_request: 240,
++                            set_placeholder_text: Some(&gettext("Session command")),
++                        },
+ 
+-                    /// Button to toggle manual session entry
+-                    #[name = "sess_toggle"]
+-                    attach[2, 2, 1, 1] = &gtk::ToggleButton {
+-                        set_icon_name: "document-edit-symbolic",
+-                        set_tooltip_text: Some(&gettext("Manually enter session command")),
+-                    },
++                        /// Button to toggle manual session entry
++                        #[name = "sess_toggle"]
++                        gtk::ToggleButton {
++                            set_icon_name: "document-edit-symbolic",
++                            set_tooltip_text: Some(&gettext("Manually enter session command")),
++                        },
+ 
+-                    /// Collection of action buttons (eg. Login)
+-                    attach[1, 3, 2, 1] = &gtk::Box {
+-                        set_halign: gtk::Align::End,
+-                        set_spacing: 15,
++                        /// Label for the password widget
++                        #[name = "input_label"]
++                        gtk::Label {
++                            add_css_class: "dim-label",
++                        },
+ 
+-                        /// Button to cancel password entry
+-                        #[name = "cancel_button"]
+-                        gtk::Button {
+-                            set_focusable: true,
+-                            set_label: &gettext("Cancel"),
++                        /// Widget where the user enters a secret
++                        #[name = "secret_entry"]
++                        gtk::PasswordEntry {
++                            set_show_peek_icon: true,
++                            set_width_request: 300,
+                         },
+ 
+-                        /// Button to enter the password and login
++                        /// Widget where the user enters something visible
++                        #[name = "visible_entry"]
++                        gtk::Entry { set_width_request: 300 },
++
++                        /// Button to login (or continue to the password)
+                         #[name = "login_button"]
+                         gtk::Button {
+                             set_focusable: true,
+@@ -150,6 +167,15 @@ impl WidgetTemplate for Ui {
+                             set_receives_default: true,
+                             add_css_class: "suggested-action",
+                         },
++
++                        /// Button to cancel password entry and go back to user/session choice
++                        #[name = "cancel_button"]
++                        gtk::Button {
++                            set_focusable: true,
++                            set_label: &gettext("Switch"),
++                            set_tooltip_text: Some(&gettext("Switch user or session")),
++                            add_css_class: "switch",
++                        },
+                     },
+                 },
+             },
+@@ -171,56 +197,23 @@ impl WidgetTemplate for Ui {
+                 ",
+             },
+ 
+-            /// Collection of widgets appearing at the bottom
++            /// Power buttons, bottom centre (as on the macOS login screen)
+             add_overlay = &gtk::Box {
+-                set_orientation: gtk::Orientation::Vertical,
+                 set_halign: gtk::Align::Center,
+                 set_valign: gtk::Align::End,
+-                set_margin_bottom: 15,
+-                set_spacing: 15,
+-
+-                gtk::Frame {
+-                    inline_css: "
+-                        border: none;
+-                    ",
+-
+-                    /// Notification bar for messages
+-                    #[name = "notif_info"]
+-                    gtk::InfoBar {
+-                        // During init, the info bar closing animation is shown. To hide that, make
+-                        // it invisible. Later, the code will permanently make it visible, so that
+-                        // `InfoBar::set_revealed` will work properly with animations.
+-                        set_visible: false,
+-                        set_message_type: gtk::MessageType::Info,
+-
+-                        /// The actual notification message
+-                        #[name = "notif_label"]
+-                        gtk::Label {
+-                            set_halign: gtk::Align::Center,
+-                            set_margin_top: 10,
+-                            set_margin_bottom: 10,
+-                            set_margin_start: 10,
+-                            set_margin_end: 10,
+-                        },
+-                    }
+-                },
+-
+-                /// Collection of buttons that close the greeter (eg. Reboot)
+-                gtk::Box {
+-                    set_halign: gtk::Align::Center,
+-                    set_homogeneous: true,
+-                    set_spacing: 15,
+-
+-                    /// Button to reboot
+-                    #[name = "reboot_button"]
+-                    #[template]
+-                    EndButton { set_label: &gettext("Reboot") },
+-
+-                    /// Button to power-off
+-                    #[name = "poweroff_button"]
+-                    #[template]
+-                    EndButton { set_label: &gettext("Power Off") },
+-                },
++                set_margin_bottom: 40,
++                set_spacing: 16,
++                add_css_class: "power",
++
++                /// Button to reboot
++                #[name = "reboot_button"]
++                #[template]
++                EndButton { set_label: &gettext("Reboot") },
++
++                /// Button to power-off
++                #[name = "poweroff_button"]
++                #[template]
++                EndButton { set_label: &gettext("Power Off") },
+             },
+         }
+     }
