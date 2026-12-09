@@ -106,7 +106,7 @@ dock.opacity = "translucent";
 // Layout, macOS-style: launchers | apps | Trash, with thin divider lines.
 // local.dockdivider is a small custom widget in ~/.local/share/plasma/plasmoids.
 dock.addWidget("org.kde.milou");                     // search
-dock.addWidget("org.kde.plasma.kicker");             // application menu
+cfg(dock.addWidget("org.kde.plasma.kicker"), "General", { icon: "view-app-grid-symbolic" });  // application menu, same grid icon as the top bar
 dock.addWidget("local.dockdivider");
 cfg(dock.addWidget("org.kde.plasma.icontasks"), "General", {
     launchers: ["preferred://filemanager", "preferred://browser",
