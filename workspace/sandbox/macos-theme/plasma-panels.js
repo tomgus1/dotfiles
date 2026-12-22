@@ -1,5 +1,5 @@
 // Rebuilds the macOS-style top bar and right-hand dock.
-// Run via apply-panels.sh (which prepends CLOCK_FONT_SIZE and fixes up the tray).
+// Run via apply-panels.sh (which prepends CLOCK_FONT_SIZE, QDBUS and LOGO, and fixes up the tray).
 // WARNING: removes every existing panel first.
 
 panels().forEach(function (p) { p.remove(); });
@@ -16,16 +16,15 @@ top.height = 32;
 top.floating = false;
 top.opacity = "translucent";
 
-// Apple-style system menu with the Fedora logo. Fedora's qdbus is qdbus-qt6,
-// and Force Quit uses KWin's kill-window (xkill doesn't work on Wayland).
+// Apple-style system menu with the distro's logo. Force Quit uses KWin's kill-window (xkill doesn't work on Wayland).
 var kpple = top.addWidget("com.github.chrtall.kppleMenu");
 var kppleCfg = {
-    icon: "fedora-logo-icon",
-    forceQuitSettings: "qdbus-qt6 org.kde.KWin /KWin org.kde.KWin.killWindow",
-    restartSettings: "qdbus-qt6 org.kde.LogoutPrompt /LogoutPrompt promptReboot",
-    shutDownSettings: "qdbus-qt6 org.kde.LogoutPrompt /LogoutPrompt promptShutDown",
-    lockScreenSettings: "qdbus-qt6 org.freedesktop.ScreenSaver /ScreenSaver Lock",
-    logOutSettings: "qdbus-qt6 org.kde.LogoutPrompt /LogoutPrompt promptLogout"
+    icon: LOGO,
+    forceQuitSettings: QDBUS + " org.kde.KWin /KWin org.kde.KWin.killWindow",
+    restartSettings: QDBUS + " org.kde.LogoutPrompt /LogoutPrompt promptReboot",
+    shutDownSettings: QDBUS + " org.kde.LogoutPrompt /LogoutPrompt promptShutDown",
+    lockScreenSettings: QDBUS + " org.freedesktop.ScreenSaver /ScreenSaver Lock",
+    logOutSettings: QDBUS + " org.kde.LogoutPrompt /LogoutPrompt promptLogout"
 };
 cfg(kpple, "General", kppleCfg);
 cfg(kpple, "Advanced", kppleCfg);

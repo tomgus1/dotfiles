@@ -1,0 +1,9 @@
+{{- /* "fedora", "arch" or "unknown". Derivatives (CachyOS, EndeavourOS...) match through ID_LIKE. */ -}}
+{{- $family := "unknown" -}}
+{{- if hasKey .chezmoi "osRelease" -}}
+{{-   $ids := splitList " " (printf "%s %s" .chezmoi.osRelease.id (dig "idLike" "" .chezmoi.osRelease)) -}}
+{{-   if has "fedora" $ids -}}{{- $family = "fedora" -}}
+{{-   else if has "arch" $ids -}}{{- $family = "arch" -}}
+{{-   end -}}
+{{- end -}}
+{{- $family -}}

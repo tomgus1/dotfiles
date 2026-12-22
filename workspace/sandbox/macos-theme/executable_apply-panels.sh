@@ -16,11 +16,19 @@ if [ "$YES" != 1 ]; then
     [[ "$a" =~ ^[Yy]$ ]] || { echo "Cancelled."; exit 0; }
 fi
 
-QDBUS=$(command -v qdbus-qt6 || command -v qdbus6 || command -v qdbus)
+# Fedora calls it qdbus-qt6, Arch qdbus6
+QDBUS=$(command -v qdbus-qt6 || command -v qdbus6 || command -v qdbus) \
+    || { echo "qdbus for Qt 6 not found (Fedora: qt6-qttools, Arch: qt6-tools)."; exit 1; }
+
+# Menu icon: this distro's logo if its icon is installed, otherwise the KDE one
+LOGO=$(. /etc/os-release && echo "${LOGO:-}")
+if [ -z "$LOGO" ] || [ -z "$(find -L /usr/share/icons /usr/share/pixmaps -name "$LOGO.*" -print -quit 2>/dev/null)" ]; then
+    LOGO=start-here-kde
+fi
 RC="$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
 
 out=$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
-      "var CLOCK_FONT_SIZE = $SIZE;
+      "var CLOCK_FONT_SIZE = $SIZE, QDBUS = '$(basename "$QDBUS")', LOGO = '$LOGO';
 $(cat plasma-panels.js)")
 TRAY=$(grep -oE 'TRAY_ID=[0-9]+' <<<"$out" | cut -d= -f2)
 [ -n "$TRAY" ] || { echo "Panel script failed: $out"; exit 1; }

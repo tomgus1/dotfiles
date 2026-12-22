@@ -1,10 +1,15 @@
 {{ if eq .chezmoi.os "linux" -}}
 #!/bin/bash
-# Installs the macOS-style KDE pieces that aren't Fedora packages:
+# Installs the macOS-style KDE pieces that aren't distro packages:
 # MacTahoe KDE + GTK themes and two Plasma widgets. Each step skips itself
 # if already installed. Runs after chezmoi has written the config files
 # (kdeglobals, kwinrc, Kvantum, GTK settings, sensor face, gestures...).
 set -e
+
+if ! command -v plasmashell >/dev/null 2>&1; then
+    echo "Plasma isn't installed; skipping the desktop theme."
+    exit 0
+fi
 
 SRC="$HOME/workspace/sandbox/macos-theme"
 mkdir -p "$SRC"
@@ -39,7 +44,7 @@ fi
 # Plasma widgets for the top bar
 installed_widgets=$(kpackagetool6 -t Plasma/Applet -l 2>/dev/null || true)
 
-# Kpple Menu (Apple-style system menu; Fedora logo set in the panel config)
+# Kpple Menu (Apple-style system menu; distro logo set by apply-panels.sh)
 if ! grep -q "com.github.chrtall.kppleMenu" <<<"$installed_widgets"; then
     echo "🧩 Installing Kpple Menu widget..."
     clone https://github.com/ChrTall/kppleMenu.git kppleMenu

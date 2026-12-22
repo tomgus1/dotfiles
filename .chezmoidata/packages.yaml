@@ -1,0 +1,10 @@
+# Packages per distro family, installed by run_once_before_install-packages.sh.tmpl.
+# To support another family: add it here, in .chezmoitemplates/distro-family,
+# and to the "missing" and "install" steps in that script.
+packages:
+  fedora:
+    core: [zsh, neovim, git, gnupg2, curl, unzip, ripgrep, fd-find, fontconfig, python3, util-linux-user]
+    desktop: [kvantum, kde-gtk-config, papirus-icon-theme, rsms-inter-vf-fonts, sassc, foot, ksshaskpass, qt6-qttools]
+  arch:
+    core: [zsh, neovim, git, gnupg, curl, unzip, ripgrep, fd, fontconfig, python, util-linux]
+    desktop: [kvantum, kde-gtk-config, papirus-icon-theme, inter-font, sassc, foot, ksshaskpass, kwallet, qt6-tools, ttf-ibmplex-mono-nerd]
