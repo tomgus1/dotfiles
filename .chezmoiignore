@@ -1,7 +1,5 @@
 {{- if ne .machine "laptop" }}
-# Laptop-only: ReGreet login screen, touchpad gestures, touchpad/mouse settings
-workspace/sandbox/regreet-config
-workspace/sandbox/regreet-config/**
+# Laptop-only: touchpad gestures, touchpad/mouse settings
 .config/inputactions
 .config/inputactions/**
 .config/kcminputrc
