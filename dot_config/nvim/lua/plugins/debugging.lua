@@ -1,5 +1,3 @@
--- Debugging. nvim-dap also reads .vscode/launch.json, so existing VSCode
--- launch configurations work here too.
 return {
 	"mfussenegger/nvim-dap",
 	dependencies = {
@@ -13,7 +11,6 @@ return {
 
 		dapui.setup()
 
-		-- Python: debugpy installed by Mason.
 		require("dap-python").setup(vim.fn.stdpath("data") .. "/mason/packages/debugpy/venv/bin/python")
 
 		dap.listeners.before.attach.dapui_config = function()
@@ -30,7 +27,6 @@ return {
 		end
 
 		local map = vim.keymap.set
-		-- Same F-keys as VSCode
 		map("n", "<F5>", dap.continue, { desc = "Debug: start / continue" })
 		map("n", "<F9>", dap.toggle_breakpoint, { desc = "Debug: toggle breakpoint" })
 		map("n", "<F10>", dap.step_over, { desc = "Debug: step over" })

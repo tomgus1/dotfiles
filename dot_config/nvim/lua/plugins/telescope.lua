@@ -41,6 +41,7 @@ return {
 			map("n", "<leader>fh", builtin.help_tags, { desc = "Help" })
 			map("n", "<leader>fk", builtin.keymaps, { desc = "Keymaps" })
 			map("n", "<leader>fc", builtin.commands, { desc = "Commands" })
+			map("n", "<leader>f:", builtin.command_history, { desc = "Command history" })
 			map("n", "<leader>f.", builtin.resume, { desc = "Resume last search" })
 			map("n", "<leader>/", builtin.current_buffer_fuzzy_find, { desc = "Search in file" })
 			map("n", "<leader>fn", function()

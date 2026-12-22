@@ -1,4 +1,3 @@
--- Language servers (Mason installs them; Neovim's built-in client runs them).
 local servers = {
 	lua_ls = {
 		settings = {
@@ -9,7 +8,7 @@ local servers = {
 			},
 		},
 	},
-	ts_ls = {},
+	tsc = {},
 	eslint = {},
 	html = {},
 	cssls = {},
@@ -17,7 +16,6 @@ local servers = {
 	yamlls = {},
 	pyright = {},
 	ruff = {
-		-- Leave hover to pyright.
 		on_attach = function(client)
 			client.server_capabilities.hoverProvider = false
 		end,
@@ -28,7 +26,6 @@ local servers = {
 	rust_analyzer = {},
 }
 
--- Non-LSP tools Mason should install (formatters, debug adapters).
 local tools = {
 	"stylua",
 	"prettier",
@@ -56,8 +53,9 @@ return {
 		dependencies = { "mason-org/mason.nvim", "neovim/nvim-lspconfig" },
 		opts = {
 			ensure_installed = vim.tbl_keys(servers),
-			-- Enables every installed server automatically.
-			automatic_enable = true,
+			automatic_enable = {
+				exclude = { "stylua", "ts_ls" },
+			},
 		},
 	},
 	{
@@ -72,9 +70,6 @@ return {
 				vim.lsp.config(server, config)
 			end
 
-			-- Keys that exist only where a language server is attached.
-			-- Built in as well: K hover, grn rename, gra actions, grr references,
-			-- gri implementation, gO symbols, ]d / [d next/previous diagnostic.
 			vim.api.nvim_create_autocmd("LspAttach", {
 				callback = function(args)
 					local buf = args.buf
@@ -82,7 +77,6 @@ return {
 						vim.keymap.set(mode or "n", keys, fn, { buffer = buf, desc = desc })
 					end
 
-					-- From the Neovim for Newbs series
 					map("<leader>gd", vim.lsp.buf.definition, "Go to definition")
 					map("<leader>gr", vim.lsp.buf.references, "References")
 

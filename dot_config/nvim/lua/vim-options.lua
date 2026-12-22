@@ -1,49 +1,52 @@
--- Leader must be set before lazy.nvim loads plugins.
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
+vim.g.loaded_node_provider = 0
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_ruby_provider = 0
+
 local opt = vim.opt
 
--- Indentation
 opt.expandtab = true
 opt.tabstop = 2
 opt.softtabstop = 2
 opt.shiftwidth = 2
 opt.smartindent = true
 
--- Display
 opt.number = true
 opt.relativenumber = true
 opt.cursorline = true
-opt.signcolumn = "yes" -- stop the text jumping when git/diagnostic signs appear
+opt.signcolumn = "yes"
 opt.scrolloff = 8
 opt.sidescrolloff = 8
 opt.wrap = false
 opt.termguicolors = true
-opt.showmode = false -- lualine shows the mode
+opt.showmode = false
 opt.list = true
 opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 
--- Behaviour
 opt.mouse = "a"
-opt.clipboard = "unnamedplus" -- share the system clipboard
-opt.undofile = true -- undo survives closing the file
+opt.clipboard = "unnamedplus"
+opt.undofile = true
 opt.ignorecase = true
-opt.smartcase = true -- case-sensitive only when the search has capitals
-opt.inccommand = "split" -- live preview of :s substitutions
+opt.smartcase = true
+opt.inccommand = "split"
 opt.splitright = true
 opt.splitbelow = true
 opt.updatetime = 250
-opt.timeoutlen = 400 -- how long which-key waits before showing
-opt.confirm = true -- ask to save instead of failing on :q
+opt.timeoutlen = 400
+opt.confirm = true
+opt.wildmode = "noselect:lastused,full"
+opt.wildoptions = "pum,fuzzy"
+opt.sessionoptions = "buffers,curdir,folds,tabpages,winsize"
+opt.scrollopt = "ver,hor,jump"
 
 local map = vim.keymap.set
 
--- Everyday keys
 map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
 map({ "n", "i", "v" }, "<C-s>", "<cmd>w<CR><Esc>", { desc = "Save file" })
+map("n", "<leader>qq", "<cmd>qa<CR>", { desc = "Quit Neovim" })
 
--- Windows
 map("n", "<C-h>", "<C-w>h", { desc = "Window left" })
 map("n", "<C-j>", "<C-w>j", { desc = "Window down" })
 map("n", "<C-k>", "<C-w>k", { desc = "Window up" })
@@ -52,26 +55,36 @@ map("n", "<leader>wv", "<cmd>vsplit<CR>", { desc = "Split vertically" })
 map("n", "<leader>ws", "<cmd>split<CR>", { desc = "Split horizontally" })
 map("n", "<leader>wq", "<C-w>q", { desc = "Close window" })
 
--- Buffers (open files)
-map("n", "<S-h>", "<cmd>bprevious<CR>", { desc = "Previous buffer" })
-map("n", "<S-l>", "<cmd>bnext<CR>", { desc = "Next buffer" })
-map("n", "<leader>bd", "<cmd>bdelete<CR>", { desc = "Close buffer" })
-
--- Editing
 map("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move selection down", silent = true })
 map("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move selection up", silent = true })
 map("v", "<", "<gv", { desc = "Indent left, keep selection" })
 map("v", ">", ">gv", { desc = "Indent right, keep selection" })
 
--- Diagnostics (]d / [d jump between them, built in)
 map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line diagnostics" })
 
--- Toggles
 map("n", "<leader>uw", "<cmd>set wrap!<CR>", { desc = "Toggle line wrap" })
 map("n", "<leader>un", "<cmd>set relativenumber!<CR>", { desc = "Toggle relative numbers" })
 
--- Terminal: Esc Esc leaves terminal mode
-map("t", "<Esc><Esc>", [[<C-\><C-n>]], { desc = "Exit terminal mode" })
+vim.api.nvim_create_autocmd("CmdlineChanged", {
+  pattern = ":",
+  callback = function()
+    vim.fn.wildtrigger()
+  end,
+})
+map("c", "<Up>", function()
+  return vim.fn.wildmenumode() == 1 and "<C-e><Up>" or "<Up>"
+end, { expr = true })
+map("c", "<Down>", function()
+  return vim.fn.wildmenumode() == 1 and "<C-e><Down>" or "<Down>"
+end, { expr = true })
+
+vim.api.nvim_create_autocmd("TermOpen", {
+  pattern = "term://*toggleterm#*",
+  callback = function(args)
+    map("t", "<Esc><Esc>", [[<C-\><C-n>]], { buffer = args.buf, desc = "Exit terminal mode" })
+    map({ "t", "n" }, [[<C-\>]], "<cmd>ToggleTerm<CR>", { buffer = args.buf, desc = "Close terminal" })
+  end,
+})
 
 vim.diagnostic.config({
   severity_sort = true,
@@ -81,14 +94,12 @@ vim.diagnostic.config({
   underline = true,
 })
 
--- Briefly highlight yanked text
 vim.api.nvim_create_autocmd("TextYankPost", {
   callback = function()
     vim.hl.on_yank()
   end,
 })
 
--- Reopen files at the last cursor position
 vim.api.nvim_create_autocmd("BufReadPost", {
   callback = function(args)
     local mark = vim.api.nvim_buf_get_mark(args.buf, '"')

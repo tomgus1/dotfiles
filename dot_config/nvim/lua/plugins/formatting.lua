@@ -1,5 +1,3 @@
--- Formatting with conform.nvim (replaces none-ls). Formats on save; each tool
--- follows the project's own config (pyproject.toml, .prettierrc, ...).
 return {
 	"stevearc/conform.nvim",
 	event = "BufWritePre",
@@ -47,7 +45,7 @@ return {
 			sh = { "shfmt" },
 		},
 		default_format_opts = {
-			lsp_format = "fallback", -- use the language server when no formatter is listed
+			lsp_format = "fallback",
 		},
 		format_on_save = function()
 			if vim.g.disable_autoformat then

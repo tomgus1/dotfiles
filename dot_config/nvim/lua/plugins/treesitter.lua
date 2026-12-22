@@ -1,5 +1,3 @@
--- nvim-treesitter's main branch only installs parsers; highlighting and
--- indentation are switched on per buffer below.
 local ensure_installed = {
 	"bash",
 	"css",
@@ -58,7 +56,6 @@ return {
 					return
 				end
 
-				-- No parser yet: install it if nvim-treesitter has one, then start.
 				available = available or ts.get_available()
 				if vim.tbl_contains(available, lang) then
 					ts.install(lang):await(function()

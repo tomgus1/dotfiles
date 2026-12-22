@@ -4,6 +4,7 @@ return {
 	},
 	{
 		"L3MON4D3/LuaSnip",
+		build = "make install_jsregexp",
 		dependencies = {
 			"saadparwaiz1/cmp_luasnip",
 			"rafamadriz/friendly-snippets",
@@ -12,8 +13,8 @@ return {
 	{
 		"hrsh7th/nvim-cmp",
 		dependencies = {
-			"hrsh7th/cmp-buffer", -- words from open files
-			"hrsh7th/cmp-path", -- file paths
+			"hrsh7th/cmp-buffer",
+			"hrsh7th/cmp-path",
 		},
 		config = function()
 			local cmp = require("cmp")
@@ -36,10 +37,12 @@ return {
 					["<C-Space>"] = cmp.mapping.complete(),
 					["<C-e>"] = cmp.mapping.abort(),
 					["<CR>"] = cmp.mapping.confirm({ select = true }),
-					-- Tab / Shift-Tab: move through the menu, or jump between snippet fields.
 					["<Tab>"] = cmp.mapping(function(fallback)
+						local minuet = package.loaded["minuet"] and require("minuet.virtualtext").action
 						if cmp.visible() then
 							cmp.select_next_item()
+						elseif minuet and minuet.is_visible() then
+							minuet.accept()
 						elseif luasnip.locally_jumpable(1) then
 							luasnip.jump(1)
 						else
