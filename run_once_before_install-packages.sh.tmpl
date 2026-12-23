@@ -11,7 +11,7 @@ packages=({{ concat $p.core $p.desktop | join " " }})
 # Alacritty: only if there isn't one already (e.g. a local build)
 command -v alacritty >/dev/null 2>&1 || packages+=(alacritty)
 
-{{ if eq $family "fedora" -}}
+{{ if has $family (list "fedora" "suse") -}}
 missing=()
 for p in "${packages[@]}"; do
     rpm -q --whatprovides "$p" >/dev/null 2>&1 || missing+=("$p")
@@ -27,6 +27,8 @@ if [ "${#missing[@]}" -gt 0 ]; then
 {{- else if eq $family "arch" }}
     # -Syu because Arch doesn't support partial upgrades; pacman asks first
     sudo pacman -Syu --needed "${missing[@]}"
+{{- else if eq $family "suse" }}
+    sudo zypper --non-interactive install "${missing[@]}"
 {{- end }}
 fi
 {{ else -}}
@@ -51,10 +53,37 @@ fi
 if ! pacman -Q inputactions-kwin >/dev/null 2>&1; then
     echo "👆 Touchpad gestures: install 'inputactions-kwin' from the AUR yourself."
 fi
+{{ else if eq $family "suse" -}}
+if [ ! -e /usr/lib64/qt6/plugins/kwin/effects/plugins/kwin_gestures.so ]; then
+    echo "👆 Touchpad gestures: InputActions has no openSUSE package; build it yourself:"
+    echo "   https://wiki.inputactions.org/main/getting-started/installation/kwin.html"
+fi
 {{ else -}}
 echo "👆 Touchpad gestures need the InputActions KWin plugin; install it yourself."
 {{ end -}}
 {{ end }}
+{{ if eq $family "suse" -}}
+# SSH agent: openSUSE has no user service for it, so add one at the socket path .zshrc uses
+unit="$HOME/.config/systemd/user/ssh-agent.service"
+if [ ! -e "$unit" ] && [ ! -e /usr/lib/systemd/user/ssh-agent.socket ]; then
+    echo "🔑 Adding an SSH agent service..."
+    mkdir -p "$(dirname "$unit")"
+    cat > "$unit" <<'UNIT'
+[Unit]
+Description=OpenSSH key agent
+
+[Service]
+ExecStart=/usr/bin/ssh-agent -D -a %t/ssh-agent.socket
+SuccessExitStatus=2
+
+[Install]
+WantedBy=default.target
+UNIT
+    systemctl --user daemon-reload 2>/dev/null && systemctl --user enable --now ssh-agent.service \
+        || echo "   After logging in, run: systemctl --user enable --now ssh-agent.service"
+fi
+
+{{ end -}}
 # Terminal font: BlexMono Nerd Font (IBM Plex Mono + Nerd Font icons)
 if command -v fc-list >/dev/null && command -v curl >/dev/null && command -v unzip >/dev/null; then
     if ! fc-list | grep "BlexMono Nerd Font" >/dev/null; then

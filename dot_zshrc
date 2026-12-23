@@ -4,7 +4,7 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
 fi
 
 # SSH agent: use the systemd-managed OpenSSH ssh-agent instead of the gnome-keyring ssh component
-# (once per machine: systemctl --user enable --now ssh-agent.socket)
+# (once per machine: systemctl --user enable --now ssh-agent.socket; on openSUSE the installer does it)
 if [[ -S "${XDG_RUNTIME_DIR:-/run/user/$UID}/ssh-agent.socket" ]]; then
   export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$UID}/ssh-agent.socket"
 fi
@@ -15,9 +15,11 @@ export PATH="$HOME/development/flutter/bin:$PATH"
 export ANDROID_HOME=$HOME/development/android
 export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
 export PATH=$PATH:$ANDROID_HOME/platform-tools
-if [[ -d /usr/lib/jvm/java-25-openjdk ]]; then
-  export JAVA_HOME=/usr/lib/jvm/java-25-openjdk
-fi
+# (the second path is openSUSE's)
+for d in /usr/lib/jvm/java-25-openjdk /usr/lib64/jvm/java-25-openjdk-25; do
+  if [[ -d $d ]]; then export JAVA_HOME=$d; break; fi
+done
+unset d
 
 # 3. ZIM INITIALIZATION
 export ZIM_HOME=~/.zim

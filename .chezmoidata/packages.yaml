@@ -8,3 +8,6 @@ packages:
   arch:
     core: [zsh, neovim, git, gnupg, curl, unzip, ripgrep, fd, fontconfig, python, util-linux]
     desktop: [kvantum, kde-gtk-config, papirus-icon-theme, inter-font, sassc, foot, ksshaskpass, kwallet, qt6-tools, ttf-ibmplex-mono-nerd]
+  suse:
+    core: [zsh, neovim, git, gpg2, curl, unzip, ripgrep, fd, fontconfig, python3, gawk, shadow]
+    desktop: [kvantum-manager, kvantum-qt6, kde-gtk-config6, papirus-icon-theme, inter-variable-fonts, sassc, foot, ksshaskpass6, qt6-tools-qdbus]

@@ -16,9 +16,9 @@ if [ "$YES" != 1 ]; then
     [[ "$a" =~ ^[Yy]$ ]] || { echo "Cancelled."; exit 0; }
 fi
 
-# Fedora calls it qdbus-qt6, Arch qdbus6
+# Fedora calls it qdbus-qt6, Arch and openSUSE qdbus6
 QDBUS=$(command -v qdbus-qt6 || command -v qdbus6 || command -v qdbus) \
-    || { echo "qdbus for Qt 6 not found (Fedora: qt6-qttools, Arch: qt6-tools)."; exit 1; }
+    || { echo "qdbus for Qt 6 not found (Fedora: qt6-qttools, Arch: qt6-tools, openSUSE: qt6-tools-qdbus)."; exit 1; }
 
 # Menu icon: this distro's logo if its icon is installed, otherwise the KDE one
 LOGO=$(. /etc/os-release && echo "${LOGO:-}")
