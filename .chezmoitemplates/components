@@ -1,0 +1,15 @@
+{{- /* What this machine sets up, as a JSON list (see .chezmoi.toml.tmpl):
+  shell      zsh, zim, prompt, SSH agent
+  neovim     Neovim config
+  terminals  Alacritty, foot, Konsole and Kwi config
+  mac-theme  KDE and GTK theme, colours, window buttons, icons
+  panels     top bar, dock and stats widgets (built by apply-panels.sh)
+  gestures   touchpad gestures and touchpad settings
+  packages   install missing packages and the terminal font (otherwise just list them)
+Machines set up before the menu existed get everything they had. */ -}}
+{{- if hasKey . "components" -}}{{- .components | toJson -}}
+{{- else -}}
+{{-   $c := list "shell" "neovim" "terminals" "mac-theme" "panels" "packages" -}}
+{{-   if eq .machine "laptop" -}}{{- $c = append $c "gestures" -}}{{- end -}}
+{{-   $c | toJson -}}
+{{- end -}}

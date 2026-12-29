@@ -1,13 +1,27 @@
-# Packages per distro family, installed by run_once_before_install-packages.sh.tmpl.
+# Packages per distro family and menu item, installed by run_once_before_install-packages.sh.tmpl.
+# "base" is always needed; "font" goes with shell, neovim and terminals.
 # To support another family: add it here, in .chezmoitemplates/distro-family,
 # and to the "missing" and "install" steps in that script.
 packages:
   fedora:
-    core: [zsh, neovim, git, gnupg2, curl, unzip, ripgrep, fd-find, fontconfig, python3, util-linux-user]
-    desktop: [kvantum, kde-gtk-config, papirus-icon-theme, rsms-inter-vf-fonts, sassc, foot, ksshaskpass, qt6-qttools]
+    base: [git, gnupg2, curl, unzip, fontconfig, python3]
+    shell: [zsh, util-linux-user, ksshaskpass]
+    neovim: [neovim, ripgrep, fd-find]
+    terminals: [foot]
+    mac-theme: [kvantum, kde-gtk-config, papirus-icon-theme, rsms-inter-vf-fonts, sassc]
+    panels: [rsms-inter-vf-fonts, qt6-qttools]
   arch:
-    core: [zsh, neovim, git, gnupg, curl, unzip, ripgrep, fd, fontconfig, python, util-linux]
-    desktop: [kvantum, kde-gtk-config, papirus-icon-theme, inter-font, sassc, foot, ksshaskpass, kwallet, qt6-tools, ttf-ibmplex-mono-nerd]
+    base: [git, gnupg, curl, unzip, fontconfig, python]
+    shell: [zsh, util-linux, ksshaskpass, kwallet]
+    neovim: [neovim, ripgrep, fd]
+    terminals: [foot]
+    mac-theme: [kvantum, kde-gtk-config, papirus-icon-theme, inter-font, sassc]
+    panels: [inter-font, qt6-tools]
+    font: [ttf-ibmplex-mono-nerd]
   suse:
-    core: [zsh, neovim, git, gpg2, curl, unzip, ripgrep, fd, fontconfig, python3, gawk, shadow]
-    desktop: [kvantum-manager, kvantum-qt6, kde-gtk-config6, papirus-icon-theme, inter-variable-fonts, sassc, foot, ksshaskpass6, qt6-tools-qdbus]
+    base: [git, gpg2, curl, unzip, fontconfig, python3]
+    shell: [zsh, shadow, ksshaskpass6]
+    neovim: [neovim, ripgrep, fd]
+    terminals: [foot]
+    mac-theme: [kvantum-manager, kvantum-qt6, kde-gtk-config6, papirus-icon-theme, inter-variable-fonts, sassc]
+    panels: [inter-variable-fonts, qt6-tools-qdbus, gawk]

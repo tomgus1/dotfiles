@@ -1,5 +1,13 @@
-{{- /* Asked once per machine by `chezmoi init`; answer is stored in ~/.config/chezmoi/chezmoi.toml */ -}}
-{{- $machine := promptChoiceOnce . "machine" "Which machine is this" (list "laptop" "desktop") -}}
+{{- /* Asked once per machine by `chezmoi init`; answers are stored in ~/.config/chezmoi/chezmoi.toml.
+       To change them later: chezmoi init --prompt --apply */ -}}
+{{- $machine := promptChoiceOnce . "machine" "Which machine is this" (list "laptop" "desktop") (get . "machine" | default "laptop") -}}
+{{- $all := list "shell" "neovim" "terminals" "mac-theme" "panels" "gestures" "packages" -}}
+{{- $default := $all -}}
+{{- if hasKey . "components" -}}{{- $default = .components -}}
+{{- else if ne $machine "laptop" -}}{{- $default = without $all "gestures" -}}
+{{- end -}}
+{{- $components := promptMultichoiceOnce . "components" "What to set up here" $all $default -}}
 
 [data]
     machine = {{ $machine | quote }}
+    components = {{ $components | toJson }}

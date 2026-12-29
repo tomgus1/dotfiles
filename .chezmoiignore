@@ -1,6 +1,51 @@
-{{- if ne .machine "laptop" }}
-# Laptop-only: touchpad gestures, touchpad/mouse settings
+{{- $c := includeTemplate "components" . | fromJson }}
+{{- if not (has "shell" $c) }}
+.zshrc
+.zimrc
+.p10k.zsh
+{{- end }}
+{{- if not (has "neovim" $c) }}
+.config/nvim
+.config/nvim/**
+{{- end }}
+{{- if not (has "terminals" $c) }}
+.config/alacritty
+.config/alacritty/**
+.config/foot
+.config/foot/**
+.local/share/konsole
+.local/share/konsole/**
+.var
+.var/**
+workspace/sandbox/macos-theme/terminal-theme.py
+{{- end }}
+{{- if not (has "mac-theme" $c) }}
+.config/Kvantum
+.config/Kvantum/**
+.config/gtk-3.0
+.config/gtk-3.0/**
+.config/gtk-4.0
+.config/gtk-4.0/**
+.config/kdeglobals
+.config/kwinrc
+.config/plasmarc
+workspace/sandbox/macos-theme/kvantum-lite.sh
+workspace/sandbox/macos-theme/dock-dots-left.py
+{{- end }}
+{{- if not (has "panels" $c) }}
+.local/share/ksysguard
+.local/share/ksysguard/**
+.local/share/plasma
+.local/share/plasma/**
+workspace/sandbox/macos-theme/apply-panels.sh
+workspace/sandbox/macos-theme/plasma-panels.js
+{{- end }}
+{{- if not (has "gestures" $c) }}
 .config/inputactions
 .config/inputactions/**
 .config/kcminputrc
+{{- end }}
+{{- if not (or (has "terminals" $c) (has "mac-theme" $c) (has "panels" $c)) }}
+workspace
+workspace/**
 {{- end }}

@@ -1,4 +1,7 @@
-{{ if eq .chezmoi.os "linux" -}}
+{{ $c := includeTemplate "components" . | fromJson -}}
+{{ $theme := has "mac-theme" $c -}}
+{{ $panels := has "panels" $c -}}
+{{ if and (eq .chezmoi.os "linux") (or $theme $panels) -}}
 #!/bin/bash
 # Installs the macOS-style KDE pieces that aren't distro packages:
 # MacTahoe KDE + GTK themes and two Plasma widgets. Each step skips itself
@@ -22,6 +25,7 @@ clone() {  # clone <repo-url> <dir>  (or update if present)
     fi
 }
 
+{{ if $theme -}}
 # MacTahoe KDE: Plasma style, colour scheme, window decoration, Kvantum source
 if [ ! -d "$HOME/.local/share/plasma/desktoptheme/MacTahoe-Dark" ]; then
     echo "🍎 Installing MacTahoe KDE theme..."
@@ -41,6 +45,8 @@ if [ ! -d "$HOME/.themes/MacTahoe-Dark-solid" ]; then
     bash "$SRC/MacTahoe-gtk-theme/install.sh" -c dark -o solid
 fi
 
+{{ end -}}
+{{ if $panels -}}
 # Plasma widgets for the top bar
 installed_widgets=$(kpackagetool6 -t Plasma/Applet -l 2>/dev/null || true)
 
@@ -58,11 +64,14 @@ if ! grep -q "com.github.antroids.application-title-bar" <<<"$installed_widgets"
     kpackagetool6 -t Plasma/Applet -i "$SRC/application-title-bar/package"
 fi
 
+{{ end -}}
 cat <<'MSG'
-✅ Desktop theme installed.
+✅ Desktop {{ if $theme }}theme{{ else }}widgets{{ end }} installed.
+{{- if $panels }}
    Top bar + dock are not applied automatically (it replaces all panels).
    To build them, run:  ~/workspace/sandbox/macos-theme/apply-panels.sh [clock-font-size]
    (6 suits the laptop's 1.5x screen; try 8-9 on a 1x desktop screen.)
+{{- end }}
    Log out and back in to pick everything up.
 MSG
 {{ end -}}

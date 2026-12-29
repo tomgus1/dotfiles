@@ -1,15 +1,25 @@
 {{ if eq .chezmoi.os "linux" -}}
 {{ $family := includeTemplate "distro-family" . | trim -}}
+{{ $c := includeTemplate "components" . | fromJson -}}
+{{ $font := or (has "shell" $c) (has "neovim" $c) (has "terminals" $c) -}}
+{{ $known := hasKey .packages $family -}}
+{{ $p := index .packages (ternary $family "fedora" $known) -}}
+{{ $names := $p.base -}}
+{{ range $c }}{{ $names = concat $names (get $p . | default list) }}{{ end -}}
+{{ if $font }}{{ $names = concat $names (get $p "font" | default list) }}{{ end -}}
+{{ $names = uniq $names -}}
 #!/bin/bash
 # Installs packages from .chezmoidata/packages.yaml. Distro family: {{ $family }}
+# Chosen in the menu: {{ $c | join ", " }}
 set -e
 
-{{ if hasKey .packages $family -}}
-{{ $p := index .packages $family -}}
-packages=({{ concat $p.core $p.desktop | join " " }})
+{{ if $known -}}
+packages=({{ $names | join " " }})
 
+{{ if has "terminals" $c -}}
 # Alacritty: only if there isn't one already (e.g. a local build)
 command -v alacritty >/dev/null 2>&1 || packages+=(alacritty)
+{{ end -}}
 
 {{ if has $family (list "fedora" "suse") -}}
 missing=()
@@ -21,6 +31,7 @@ mapfile -t missing < <(pacman -T "${packages[@]}" || true)
 {{ end -}}
 
 if [ "${#missing[@]}" -gt 0 ]; then
+{{- if has "packages" $c }}
     echo "⚡ Installing: ${missing[*]}"
 {{- if eq $family "fedora" }}
     sudo dnf install -y "${missing[@]}"
@@ -30,18 +41,21 @@ if [ "${#missing[@]}" -gt 0 ]; then
 {{- else if eq $family "suse" }}
     sudo zypper --non-interactive install "${missing[@]}"
 {{- end }}
+{{- else }}
+    echo "📦 Not installing packages (your choice in the menu). Missing: ${missing[*]}"
+{{- end }}
 fi
 {{ else -}}
 cat <<'MSG'
 ⚠️  No package list for this distro, so nothing was installed.
    Your config files are still applied. Install the equivalents of these (Fedora names):
-     {{ concat .packages.fedora.core .packages.fedora.desktop | join " " }} alacritty
+     {{ $names | join " " }}{{ if has "terminals" $c }} alacritty{{ end }}
 MSG
 {{ end -}}
 
-{{ if eq .machine "laptop" }}
-# Touchpad gestures (laptop only): InputActions KWin plugin
-{{ if eq $family "fedora" -}}
+{{ if has "gestures" $c }}
+# Touchpad gestures: InputActions KWin plugin
+{{ if and (eq $family "fedora") (has "packages" $c) -}}
 # This Copr builds it for each exact KWin version (Terra's build lags behind Plasma updates).
 if ! rpm -q inputactions-kwin >/dev/null 2>&1; then
     echo "👆 Installing InputActions (touchpad gestures)..."
@@ -61,8 +75,14 @@ fi
 {{ else -}}
 echo "👆 Touchpad gestures need the InputActions KWin plugin; install it yourself."
 {{ end -}}
+{{ if not (has "mac-theme" $c) -}}
+# Normally set by the theme's kwinrc
+if command -v kwriteconfig6 >/dev/null; then
+    kwriteconfig6 --file kwinrc --group Plugins --key kwin_gesturesEnabled true
+fi
+{{ end -}}
 {{ end }}
-{{ if eq $family "suse" -}}
+{{ if and (eq $family "suse") (has "shell" $c) -}}
 # SSH agent: openSUSE has no user service for it, so add one at the socket path .zshrc uses
 unit="$HOME/.config/systemd/user/ssh-agent.service"
 if [ ! -e "$unit" ] && [ ! -e /usr/lib/systemd/user/ssh-agent.socket ]; then
@@ -84,6 +104,7 @@ UNIT
 fi
 
 {{ end -}}
+{{ if and $font (has "packages" $c) -}}
 # Terminal font: BlexMono Nerd Font (IBM Plex Mono + Nerd Font icons)
 if command -v fc-list >/dev/null && command -v curl >/dev/null && command -v unzip >/dev/null; then
     if ! fc-list | grep "BlexMono Nerd Font" >/dev/null; then
@@ -100,6 +121,8 @@ else
     echo "🔤 Skipping BlexMono Nerd Font: needs curl, unzip and fontconfig."
 fi
 
+{{ end -}}
+{{ if has "shell" $c -}}
 # Set zsh as the login shell if it isn't already
 # (path from /etc/shells: chsh rejects others, e.g. Arch's /usr/sbin/zsh)
 zsh_path=$(grep -m1 -E '^(/usr)?/bin/zsh$' /etc/shells || true)
@@ -109,5 +132,6 @@ if [ -n "$zsh_path" ] && [ "$(basename "$login_shell")" != zsh ]; then
     chsh -s "$zsh_path" || echo "   Couldn't change it; run: chsh -s $zsh_path"
 fi
 
+{{ end -}}
 echo "✅ Package step finished."
 {{ end -}}
