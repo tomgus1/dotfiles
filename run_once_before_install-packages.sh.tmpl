@@ -21,6 +21,16 @@ packages=({{ $names | join " " }})
 command -v alacritty >/dev/null 2>&1 || packages+=(alacritty)
 {{ end -}}
 
+{{ if and (eq $family "fedora") (has "terminal-tools" $c) -}}
+# Zellij and Yazi aren't in Fedora's own repos, only in ones like Terra
+for p in zellij yazi; do
+    command -v "$p" >/dev/null 2>&1 && continue
+    if [ -n "$(dnf -q repoquery "$p" 2>/dev/null)" ]; then packages+=("$p")
+    else echo "🧰 $p isn't in your repos; add Terra (https://terra.fyralabs.com) and install it from there."
+    fi
+done
+{{ end -}}
+
 {{ if has $family (list "fedora" "suse") -}}
 missing=()
 for p in "${packages[@]}"; do

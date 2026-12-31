@@ -1,13 +1,29 @@
 {{- /* Asked once per machine by `chezmoi init`; answers are stored in ~/.config/chezmoi/chezmoi.toml.
        To change them later: chezmoi init --prompt --apply */ -}}
 {{- $machine := promptChoiceOnce . "machine" "Which machine is this" (list "laptop" "desktop") (get . "machine" | default "laptop") -}}
-{{- $all := list "shell" "neovim" "terminals" "mac-theme" "panels" "gestures" "packages" -}}
+{{- $all := list "shell" "neovim" "terminals" "terminal-tools" "git" "mac-theme" "panels" "gestures" "packages" -}}
 {{- $default := $all -}}
 {{- if hasKey . "components" -}}{{- $default = .components -}}
 {{- else if ne $machine "laptop" -}}{{- $default = without $all "gestures" -}}
 {{- end -}}
 {{- $components := promptMultichoiceOnce . "components" "What to set up here" $all $default -}}
+{{- /* Git identity: stays on this device, never in the repo. Suggests what Git already uses. */ -}}
+{{- $git := dict -}}
+{{- if has "git" $components -}}
+{{-   $now := dict -}}
+{{-   if lookPath "git" -}}
+{{-     range list "name" "email" "signingkey" -}}
+{{-       $_ := set $now . (output "sh" "-c" (printf "git config --global user.%s || true" .) | trim) -}}
+{{-     end -}}
+{{-   end -}}
+{{-   $_ := set $git "gitName" (promptStringOnce . "gitName" "Git name" (get . "gitName" | default (get $now "name" | default ""))) -}}
+{{-   $_ := set $git "gitEmail" (promptStringOnce . "gitEmail" "Git email" (get . "gitEmail" | default (get $now "email" | default ""))) -}}
+{{-   $_ := set $git "gitSigningKey" (promptStringOnce . "gitSigningKey" "GPG key ID for signing commits (empty: don't sign)" (get . "gitSigningKey" | default (get $now "signingkey" | default ""))) -}}
+{{- end -}}
 
 [data]
     machine = {{ $machine | quote }}
     components = {{ $components | toJson }}
+{{- range $k, $v := $git }}
+    {{ $k }} = {{ $v | quote }}
+{{- end }}

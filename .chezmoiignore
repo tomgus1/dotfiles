@@ -1,6 +1,7 @@
 {{- $c := includeTemplate "components" . | fromJson }}
 {{- if not (has "shell" $c) }}
 .zshrc
+.zshenv
 .zimrc
 .p10k.zsh
 {{- end }}
@@ -13,11 +14,29 @@
 .config/alacritty/**
 .config/foot
 .config/foot/**
+.config/konsolerc
 .local/share/konsole
 .local/share/konsole/**
 .var
 .var/**
 workspace/sandbox/macos-theme/terminal-theme.py
+{{- end }}
+{{- if not (has "terminal-tools" $c) }}
+.config/zellij
+.config/zellij/**
+.config/yazi
+.config/yazi/**
+.config/bat
+.config/bat/**
+.config/eza
+.config/eza/**
+.config/htop
+.config/htop/**
+{{- end }}
+{{- if not (has "git" $c) }}
+.gitconfig
+.config/git
+.config/git/**
 {{- end }}
 {{- if not (has "mac-theme" $c) }}
 .config/Kvantum

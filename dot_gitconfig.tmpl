@@ -1,0 +1,23 @@
+{{- /* Name, email and key are asked per device by `chezmoi init`; never write them here (public repo) */ -}}
+{{- $name := get . "gitName" | default "" -}}
+{{- $email := get . "gitEmail" | default "" -}}
+{{- $key := get . "gitSigningKey" | default "" -}}
+[user]
+{{- if $name }}
+	name = {{ $name }}
+{{- end }}
+{{- if $email }}
+	email = {{ $email }}
+{{- end }}
+{{- if $key }}
+	signingkey = {{ $key }}
+[gpg]
+	format = openpgp
+	program = gpg
+[commit]
+	gpgsign = true
+{{- end }}
+[core]
+	editor = vi
+[init]
+	defaultBranch = main

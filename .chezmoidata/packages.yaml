@@ -8,6 +8,7 @@ packages:
     shell: [zsh, util-linux-user, ksshaskpass]
     neovim: [neovim, ripgrep, fd-find]
     terminals: [foot]
+    terminal-tools: [bat, eza, htop, trash-cli, zathura, zathura-pdf-poppler] # zellij and yazi: see the script
     mac-theme: [kvantum, kde-gtk-config, papirus-icon-theme, rsms-inter-vf-fonts, sassc]
     panels: [rsms-inter-vf-fonts, qt6-qttools]
   arch:
@@ -15,6 +16,7 @@ packages:
     shell: [zsh, util-linux, ksshaskpass, kwallet]
     neovim: [neovim, ripgrep, fd]
     terminals: [foot]
+    terminal-tools: [zellij, yazi, bat, eza, htop, trash-cli, zathura, zathura-pdf-poppler]
     mac-theme: [kvantum, kde-gtk-config, papirus-icon-theme, inter-font, sassc]
     panels: [inter-font, qt6-tools]
     font: [ttf-ibmplex-mono-nerd]
@@ -23,5 +25,6 @@ packages:
     shell: [zsh, shadow, ksshaskpass6]
     neovim: [neovim, ripgrep, fd]
     terminals: [foot]
+    terminal-tools: [zellij, yazi, bat, eza, htop, trash-cli, zathura, zathura-plugin-pdf-poppler]
     mac-theme: [kvantum-manager, kvantum-qt6, kde-gtk-config6, papirus-icon-theme, inter-variable-fonts, sassc]
     panels: [inter-variable-fonts, qt6-tools-qdbus, gawk]

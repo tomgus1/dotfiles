@@ -2,11 +2,13 @@
   shell      zsh, zim, prompt, SSH agent
   neovim     Neovim config
   terminals  Alacritty, foot, Konsole and Kwi config
+  terminal-tools  Zellij, Yazi, bat, eza and htop config
+  git        Git settings; asks for name, email and signing key
   mac-theme  KDE and GTK theme, colours, window buttons, icons
   panels     top bar, dock and stats widgets (built by apply-panels.sh)
   gestures   touchpad gestures and touchpad settings
   packages   install missing packages and the terminal font (otherwise just list them)
-Machines set up before the menu existed get everything they had. */ -}}
+Machines set up before the menu existed get everything they had then. */ -}}
 {{- if hasKey . "components" -}}{{- .components | toJson -}}
 {{- else -}}
 {{-   $c := list "shell" "neovim" "terminals" "mac-theme" "panels" "packages" -}}

@@ -1,0 +1,19 @@
+# Only my changes. Yazi fills in everything else from its own defaults,
+# so an update can't leave this file out of date.
+
+[mgr]
+sort_by      = "extension"
+title_format = "Yazi: {cwd}"
+
+[opener]
+edit = [
+	{ run = "nvim %s", desc = "nvim", for = "unix", block = true },
+]
+pdf = [
+	{ run = "zathura %s", desc = "Zathura", for = "unix", orphan = true },
+]
+
+[open]
+prepend_rules = [
+	{ mime = "application/pdf", use = [ "pdf", "open", "reveal" ] },
+]
